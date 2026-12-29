@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOT 100 · 棱镜刷题记录 · UI 设计原型 V2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Prism Bloom Design Tokens — 从 cmm 封面抽象
+   色彩：高饱和荧光粉/玫红/橙红/亮黄/青蓝/翠绿 撞色
+   光影：光晕、折射、闪光（glow / holo rim / sparkle）
+   纹理：液态、虹彩（aurora wash / conic foil）
+   构图：放射、对称、中心聚合（百瓣虹彩环）
+   ============================================================ */
+:root{
+  --ink:#1E0B3B;
+  --ink-2:#57467A;
+  --ink-3:#9789B8;
+  --pearl:#F6F3FC;
+  --card:#FFFFFF;
+  --panel:#FBF8FF;
+  --line:#EAE2F7;
+
+  --pink:#FF2E7E;
+  --coral:#FF5A1F;
+  --sun:#FFD028;
+  --aqua:#16C7E8;
+  --green:#14D08A;
+  --violet:#7A3BFF;
+  --danger:#D9266B;
+
+  --grad-sunset:linear-gradient(115deg,#FF2E7E 0%,#FF5A1F 48%,#FFD028 100%);
+  --grad-lagoon:linear-gradient(115deg,#16C7E8 0%,#14D08A 100%);
+  --holo-line:linear-gradient(90deg,#FF2E7E,#FF5A1F,#FFD028,#14D08A,#16C7E8,#7A3BFF,#FF2E7E);
+  --holo:conic-gradient(from 210deg,#FF2E7E,#FF5A1F,#FFD028,#14D08A,#16C7E8,#7A3BFF,#FF2E7E);
+
+  --r-xl:32px; --r-lg:22px; --r-md:16px; --r-sm:12px;
+
+  --font-display:'Unbounded','Noto Sans SC',sans-serif;
+  --font-body:'Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+
+  --shadow-soft:0 18px 44px -24px rgba(122,59,255,.26), 0 8px 20px -12px rgba(255,46,126,.16);
+  --shadow-pop:0 26px 60px -22px rgba(30,11,59,.34), 0 10px 24px -14px rgba(255,46,126,.22);
+  --ease-pop:cubic-bezier(.2,.9,.3,1.15);
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--pearl); color:var(--ink);
+  font-family:var(--font-body); font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+button{font-family:inherit; color:inherit}
+input{font-family:inherit}
+:focus-visible{outline:3px solid var(--violet); outline-offset:2px; border-radius:8px}
+
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-sm{width:14px;height:14px}
+.grad-text{
+  background:var(--grad-sunset);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+/* ============ Prototype banner ============ */
+.proto-banner{
+  background:var(--ink); color:#EDE6FF; font-size:12px; text-align:center;
+  padding:6px 16px; letter-spacing:.2px;
+}
+.proto-banner strong{font-family:var(--font-display); font-weight:600; font-size:11px; letter-spacing:1px;
+  background:var(--holo-line); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+/* ============ Topbar ============ */
+.topbar{
+  position:sticky; top:0; z-index:60;
+  background:rgba(246,243,252,.86); backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(30,11,59,.08);
+}
+.topbar-inner{
+  max-width:1240px; margin:0 auto; padding:0 32px; height:72px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.brand{display:flex; align-items:center; gap:12px; text-decoration:none}
+.brand-mark{
+  width:40px; height:40px; border-radius:12px; border:1.5px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box, var(--holo) border-box;
+  box-shadow:0 8px 18px -8px rgba(255,46,126,.5);
+  display:grid; place-items:center; transform:rotate(-5deg);
+}
+.brand-mark span{font-family:var(--font-display); font-weight:700; font-size:11px; letter-spacing:.3px}
+.brand-text{display:flex; flex-direction:column; line-height:1.2}
+.brand-name{font-family:var(--font-display); font-weight:700; font-size:16px; letter-spacing:.5px}
+.brand-sub{font-size:11.5px; font-weight:700; color:var(--ink-2); letter-spacing:2.5px}
+
+.top-actions{display:flex; align-items:center; gap:10px}
+.pop-wrap{position:relative}
+.pill-btn{
+  display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+  padding:9px 15px; border-radius:999px; border:1.5px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box, var(--holo-line) border-box;
+  font-size:13px; font-weight:700; color:var(--ink);
+  box-shadow:0 8px 18px -12px rgba(122,59,255,.45);
+  transition:transform .14s var(--ease-out), box-shadow .14s var(--ease-out);
+}
+.pill-btn strong{font-weight:900; color:var(--pink)}
+.pill-btn:hover{transform:translateY(-1px); box-shadow:0 12px 22px -12px rgba(255,46,126,.55)}
+.pill-btn:active{transform:translateY(1px)}
+.pill-dark{
+  background:var(--ink); color:#fff; border:1.5px solid var(--ink);
+  box-shadow:0 10px 20px -10px rgba(30,11,59,.55);
+}
+.pill-dark:hover{box-shadow:0 14px 24px -10px rgba(30,11,59,.6)}
+
+/* ============ Popovers ============ */
+.popover{
+  position:absolute; right:0; top:calc(100% + 12px); z-index:80;
+  background:var(--card); border:1px solid var(--line); border-radius:18px;
+  box-shadow:var(--shadow-pop); padding:20px 16px 16px; width:320px;
+  animation:popIn .18s var(--ease-out);
+}
+.popover::before{
+  content:""; position:absolute; top:0; left:16px; right:16px; height:2.5px;
+  border-radius:2px; background:var(--holo-line);
+}
+.popover[hidden]{display:none}
+@keyframes popIn{from{opacity:0; transform:translateY(-6px)}to{opacity:1; transform:translateY(0)}}
+.pop-title{font-size:15px; font-weight:900}
+.pop-desc{margin:6px 0 12px; font-size:12.5px; color:var(--ink-2); line-height:1.6}
+.goal-opts{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.goal-opt{
+  cursor:pointer; padding:7px 16px; border-radius:999px; border:1.5px solid #E3D9F6;
+  background:var(--card); font-size:13px; font-weight:800;
+  transition:background .14s, transform .14s, border-color .14s, box-shadow .14s;
+}
+.goal-opt:hover{transform:translateY(-1px); border-color:var(--violet)}
+.goal-opt.active{
+  background:var(--grad-sunset); border-color:transparent; color:var(--ink);
+  box-shadow:0 8px 16px -8px rgba(255,60,110,.65);
+}
+.goal-custom{
+  display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700;
+  border:1.5px dashed #D9CDF3; border-radius:999px; padding:5px 10px;
+}
+.goal-custom input{width:46px; border:1.5px solid #DDD3F2; border-radius:8px; padding:2px 6px; font-size:13px; font-weight:800; text-align:center; color:var(--ink)}
+.pop-note{margin:12px 0 0; font-size:12px; color:var(--ink-3); line-height:1.6}
+.pop-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:14px}
+
+.pop-menu{width:300px; padding:14px 8px 8px}
+.menu-item{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  padding:10px; border-radius:12px; border:none; background:transparent; cursor:pointer;
+  transition:background .14s;
+}
+.menu-item:hover{background:#F6F1FF}
+.menu-ico{
+  width:38px; height:38px; flex:none; border-radius:11px;
+  display:grid; place-items:center; color:var(--ink);
+  background:linear-gradient(135deg,#FFE3ED,#FFEADF);
+}
+.menu-item:nth-child(2) .menu-ico{background:linear-gradient(135deg,#E1F8FD,#E2FBF1)}
+.menu-item strong{display:block; font-size:14px; font-weight:800}
+.menu-item small{display:block; font-size:11.5px; color:var(--ink-2); line-height:1.4; margin-top:1px}
+
+/* ============ Layout ============ */
+.container{max-width:1240px; margin:0 auto; padding:0 32px 64px}
+
+/* ============ Hero · 中心聚合徽章 ============ */
+.hero{
+  margin-top:26px; position:relative; overflow:hidden;
+  border:1.5px solid transparent; border-radius:var(--r-xl);
+  background:linear-gradient(#fff,#fff) padding-box, var(--holo-line) border-box;
+  box-shadow:0 30px 70px -36px rgba(255,46,126,.4), 0 22px 60px -40px rgba(22,199,232,.5), 0 14px 34px -26px rgba(122,59,255,.4);
+  padding:34px 44px 28px; text-align:center;
+}
+.hero-aurora{
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(420px 300px at 9% 6%, rgba(255,46,126,.15), transparent 70%),
+    radial-gradient(460px 320px at 93% 8%, rgba(22,199,232,.17), transparent 70%),
+    radial-gradient(440px 320px at 88% 95%, rgba(255,208,40,.16), transparent 70%),
+    radial-gradient(400px 300px at 6% 94%, rgba(20,208,138,.14), transparent 70%),
+    radial-gradient(300px 220px at 50% 0%, rgba(122,59,255,.08), transparent 70%);
+}
+.hero > *:not(.hero-aurora){position:relative}
+.hero-kicker{margin:0 0 8px; font-size:12.5px; font-weight:700; color:var(--ink-2); letter-spacing:1px}
+.hero h1{margin:0; font-size:31px; line-height:1.32; font-weight:900; letter-spacing:.4px}
+
+.iris-wrap{position:relative; width:400px; max-width:88vw; margin:8px auto 4px; aspect-ratio:1/1}
+.iris-halo{
+  position:absolute; inset:-26px; border-radius:50%; background:var(--holo);
+  filter:blur(44px); opacity:.3; animation:spin 36s linear infinite; pointer-events:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.iris{position:relative; display:block; width:100%; height:100%; overflow:visible}
+.iris .disc{filter:drop-shadow(0 8px 18px rgba(122,59,255,.2))}
+
+.facet{transition:opacity .15s, filter .15s; cursor:default}
+.facet.unlit{fill:#EFE9FA}
+.facet.unlit:hover{fill:#E3DAF6}
+.facet.lit{animation:litIn .55s ease-out both; animation-delay:calc(var(--i) * 14ms)}
+@keyframes litIn{from{opacity:0} to{opacity:1}}
+.facet.lit:hover{filter:brightness(1.15) saturate(1.2)}
+
+.iris-center{
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; pointer-events:none;
+}
+.ic-main{
+  font-family:var(--font-display); font-weight:700; font-size:44px; line-height:1;
+  letter-spacing:-1px; display:flex; align-items:baseline; gap:4px;
+}
+.ic-main .den{font-size:15px; font-weight:600; color:var(--ink-3); letter-spacing:0}
+.ic-label{margin-top:8px; font-size:12px; font-weight:800; color:var(--ink-2); letter-spacing:1.5px}
+.ic-rate{margin-top:11px; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--ink-2)}
+.ic-rate b{font-family:var(--font-display); font-weight:700; font-size:19px; letter-spacing:-.3px}
+
+.spark{position:absolute; pointer-events:none; animation:twinkle 3.8s ease-in-out infinite alternate}
+.spark svg{display:block; width:100%; height:100%}
+.spark.s1{width:30px; height:30px; top:5%; left:11%; animation-delay:.2s; filter:drop-shadow(0 0 10px rgba(255,46,126,.55))}
+.spark.s2{width:20px; height:20px; top:30%; right:2%; animation-delay:1.3s; filter:drop-shadow(0 0 8px rgba(22,199,232,.65))}
+.spark.s3{width:16px; height:16px; bottom:13%; left:3%; animation-delay:2.1s; filter:drop-shadow(0 0 8px rgba(20,208,138,.6))}
+.spark.s4{width:12px; height:12px; bottom:5%; right:15%; animation-delay:.8s; filter:drop-shadow(0 0 6px rgba(255,208,40,.75))}
+@keyframes twinkle{
+  from{opacity:.35; transform:scale(.82) rotate(0deg)}
+  to{opacity:1; transform:scale(1.08) rotate(14deg)}
+}
+
+.hero-legend{
+  margin:6px 0 0; display:flex; justify-content:center; align-items:center;
+  gap:8px 20px; flex-wrap:wrap; font-size:12.5px; font-weight:600; color:var(--ink-2);
+}
+.hero-legend span{display:inline-flex; align-items:center; gap:6px}
+.hero-legend b{font-weight:900; color:var(--ink)}
+.sw{width:11px; height:11px; border-radius:50%; display:inline-block}
+.sw-lit{background:var(--grad-sunset); box-shadow:0 0 8px rgba(255,90,31,.65)}
+.sw-off{background:#E7DFF7}
+
+/* ============ List head ============ */
+.list-head{display:flex; align-items:baseline; justify-content:space-between; margin:34px 0 14px}
+.list-head h2{margin:0; font-size:22px; font-weight:900; letter-spacing:.3px}
+.list-head h2 small{margin-left:10px; font-size:12.5px; font-weight:600; color:var(--ink-3)}
+
+/* ============ Category card (常开，不可折叠) ============ */
+.category{
+  position:relative; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg); overflow:hidden; margin-bottom:16px;
+  box-shadow:0 14px 34px -26px rgba(30,11,59,.3);
+  --hue:var(--pink);
+}
+.category::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, var(--hue), transparent 72%); opacity:.9;
+}
+.cat-head{
+  display:flex; align-items:center; gap:12px; padding:14px 20px 12px;
+  border-bottom:1px solid var(--line);
+}
+.cat-index{
+  font-family:var(--font-display); font-weight:700; font-size:15px; width:28px;
+  color:color-mix(in srgb, var(--hue) 70%, var(--ink)); letter-spacing:.5px;
+}
+.cat-icon{
+  width:36px; height:36px; flex:none; border-radius:11px; display:grid; place-items:center;
+  color:color-mix(in srgb, var(--hue) 70%, var(--ink));
+  background:color-mix(in srgb, var(--hue) 12%, #fff);
+  border:1px solid color-mix(in srgb, var(--hue) 26%, #fff);
+}
+.cat-name{margin:0; font-size:18px; font-weight:900; letter-spacing:.4px}
+.cat-meta{margin-left:auto; display:flex; align-items:center; gap:12px}
+.cat-segs{display:flex; gap:3px}
+.cat-segs i{width:14px; height:6px; border-radius:3px; background:#EDE7F9; display:block}
+.cat-segs i.done{background:var(--grad-sunset)}
+.cat-count{font-size:13px; font-weight:800; color:var(--ink-2); font-variant-numeric:tabular-nums; min-width:36px; text-align:right}
+.cat-body{padding:6px 10px 12px}
+.problems{list-style:none; margin:0; padding:0}
+
+/* ============ Problem row ============ */
+.problem{border-radius:14px}
+.p-row{
+  display:flex; align-items:center; gap:11px; padding:8px 12px; min-height:50px;
+  border-radius:14px; cursor:pointer; position:relative; transition:background .15s;
+}
+.p-row:hover{background:#F8F4FF}
+.problem.expanded > .p-row{
+  background:linear-gradient(90deg, rgba(255,46,126,.08), rgba(255,90,31,.07) 45%, rgba(22,199,232,.09));
+  box-shadow:inset 0 0 0 1.5px #EDD6E8;
+}
+.p-status{width:30px; height:30px; flex:none; display:grid; place-items:center}
+.p-idx{font-family:var(--font-display); font-weight:600; font-size:11px; color:var(--ink-3)}
+.seal{
+  width:28px; height:28px; border-radius:50%; background:var(--holo);
+  display:grid; place-items:center;
+  box-shadow:0 5px 14px -4px rgba(255,46,126,.55), inset 0 0 0 1.5px rgba(255,255,255,.6);
+}
+.seal .icon{width:13px; height:13px; stroke-width:3.4; color:#fff; filter:drop-shadow(0 1px 1px rgba(30,11,59,.5))}
+.p-name{
+  font-size:15px; font-weight:600; text-decoration:none; display:inline-flex;
+  align-items:center; gap:6px; color:var(--ink);
+}
+.p-name:hover{text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-color:var(--pink)}
+.p-name .ext{opacity:0; color:var(--ink-3); transition:opacity .14s}
+.p-row:hover .p-name .ext, .p-name:focus-visible .ext{opacity:1}
+.p-note{width:22px; height:22px; flex:none; display:grid; place-items:center; color:var(--ink-3)}
+.p-note .icon{width:14px; height:14px}
+
+.p-right{margin-left:auto; display:flex; align-items:center; gap:14px}
+.pips{display:flex; gap:5px}
+.pip{width:11px; height:11px; border-radius:50%; background:#fff; border:1.5px solid #DCD2F0; display:inline-block}
+.pip.on{border-color:transparent; background:var(--grad-sunset); box-shadow:0 2px 6px -1px rgba(255,60,110,.5)}
+.problem.completed .pip.on{background:var(--grad-lagoon); box-shadow:0 2px 6px -1px rgba(20,200,160,.5)}
+.p-frac{font-size:13px; font-weight:800; color:var(--ink-2); min-width:30px; text-align:right; font-variant-numeric:tabular-nums}
+.p-chev{color:var(--ink-3); transition:transform .22s var(--ease-out)}
+.problem.expanded .p-chev{transform:rotate(180deg); color:var(--ink)}
+
+/* ============ Detail panel ============ */
+.p-detail{
+  position:relative; overflow:hidden; margin:4px 6px 10px;
+  border:1px solid var(--line); border-radius:var(--r-md);
+  background:linear-gradient(150deg,#FFFFFF 0%,#FCF8FF 52%,#F5FBFF 100%);
+  padding:22px 20px 20px; display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:24px;
+  box-shadow:0 16px 36px -28px rgba(122,59,255,.45);
+  animation:bodyIn .22s var(--ease-out);
+}
+.p-detail::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:3px;
+  background:var(--holo-line); opacity:.85;
+}
+@keyframes bodyIn{from{opacity:0; transform:translateY(-4px)}to{opacity:1; transform:translateY(0)}}
+.detail-col + .detail-col{border-left:1px dashed #E2D9F3; padding-left:24px}
+.d-head{display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap}
+.d-head h4{margin:0; font-size:14.5px; font-weight:900; letter-spacing:.3px}
+.d-count{
+  font-size:11.5px; font-weight:800; color:var(--ink-2); background:#fff;
+  border:1.5px solid #E6DDF7; border-radius:999px; padding:1.5px 9px;
+}
+.btn{
+  cursor:pointer; border-radius:999px; border:none; background:#fff; color:var(--ink);
+  font-size:13px; font-weight:800; display:inline-flex; align-items:center; gap:6px;
+  padding:8px 15px;
+  transition:transform .12s var(--ease-out), box-shadow .14s, filter .14s, border-color .14s, color .14s;
+}
+.btn-primary{
+  background:var(--grad-sunset); color:var(--ink);
+  box-shadow:0 10px 22px -10px rgba(255,60,110,.65), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn-primary:hover{
+  transform:translateY(-1px); filter:saturate(1.12) brightness(1.03);
+  box-shadow:0 14px 26px -10px rgba(255,60,110,.7), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{border:1.5px solid #E3D9F6; background:#fff; color:var(--ink-2); padding:5px 11px; font-size:12px}
+.btn-ghost:hover{border-color:var(--violet); color:var(--ink); box-shadow:0 6px 14px -8px rgba(122,59,255,.5)}
+.btn-danger{color:var(--danger)}
+.btn-danger:hover{border-color:var(--pink); color:var(--danger); box-shadow:0 6px 14px -8px rgba(255,46,126,.5)}
+.btn-dark{background:var(--ink); color:#fff; padding:9px 18px; box-shadow:0 10px 20px -10px rgba(30,11,59,.55)}
+.btn-dark:hover{transform:translateY(-1px)}
+.btn-done{margin-left:auto}
+
+.records{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+.record{
+  display:flex; align-items:center; gap:10px; background:#fff;
+  border:1px solid #EAE2F7; border-radius:12px; padding:8px 8px 8px 10px;
+  font-size:13.5px; min-height:44px;
+}
+.rec-no{
+  flex:none; font-size:11.5px; font-weight:800; color:var(--ink);
+  background:linear-gradient(115deg,#FFE3ED,#FFEADF); border-radius:999px; padding:2px 9px;
+}
+.rec-time{font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.2px}
+.rec-edit{
+  margin-left:auto; width:28px; height:28px; border-radius:8px; border:none;
+  background:transparent; color:var(--ink-3); display:grid; place-items:center; cursor:pointer;
+}
+.rec-edit:hover{background:#F1EBFF; color:var(--ink)}
+.record.editing{box-shadow:0 0 0 2px var(--violet); border-color:transparent}
+.rec-input{
+  border:1.5px solid #DDD3F2; border-radius:8px; padding:4px 8px; font-size:13px;
+  font-weight:700; color:var(--ink); background:#fff; min-width:0; width:192px;
+}
+.rec-input:focus{outline:none; border-color:var(--violet)}
+.rec-ok, .rec-cancel{
+  width:28px; height:28px; border-radius:8px; border:none;
+  display:grid; place-items:center; cursor:pointer; flex:none; color:var(--ink);
+}
+.rec-ok{background:var(--grad-lagoon); margin-left:auto; box-shadow:0 4px 10px -3px rgba(20,200,160,.55)}
+.rec-cancel{background:#fff; border:1.5px solid #E3D9F6; color:var(--ink-2)}
+.rec-cancel:hover{border-color:var(--pink); color:var(--danger)}
+.records-hint{margin:10px 0 0; font-size:12px; color:var(--ink-3)}
+
+.note-actions{margin-left:auto; display:flex; gap:6px}
+.note-body{
+  background:#fff; border:1px solid #EAE2F7; border-radius:14px; padding:14px 16px;
+  font-size:13.5px; line-height:1.85; white-space:pre-wrap; min-height:112px;
+}
+.note-meta{margin:8px 0 0; font-size:12px; color:var(--ink-3)}
+
+.empty-box{
+  border:1.5px dashed #DCD1F3; border-radius:14px; min-height:112px;
+  background:rgba(255,255,255,.55);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  color:var(--ink-3); font-size:13px; text-align:center; padding:14px;
+}
+.empty-box .icon{width:22px; height:22px; color:#B9A9DC}
+
+/* ============ Modal ============ */
+.overlay{position:fixed; inset:0; background:rgba(30,11,59,.45); z-index:90; backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+.modal{
+  position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:100;
+  width:min(480px, calc(100vw - 40px)); background:var(--card);
+  border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow-pop);
+  padding:24px; overflow:hidden; animation:modalIn .2s var(--ease-pop);
+}
+.modal::before{content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--holo-line)}
+.modal[hidden]{display:none}
+@keyframes modalIn{from{opacity:0; transform:translate(-50%,-46%) scale(.96)}to{opacity:1; transform:translate(-50%,-50%) scale(1)}}
+.modal-head{display:flex; align-items:center; gap:12px}
+.modal-badge{
+  width:44px; height:44px; flex:none; border-radius:13px;
+  background:linear-gradient(135deg,#FFE3ED,#E4F8FF 55%,#FFF4CE);
+  display:grid; place-items:center; color:var(--ink);
+}
+.modal-head h3{margin:0; font-size:18px; font-weight:900}
+.modal-file{margin:2px 0 0; font-size:12.5px; color:var(--ink-2); word-break:break-all}
+.modal-x{
+  margin-left:auto; align-self:flex-start; width:32px; height:32px; border-radius:10px;
+  border:none; background:transparent; color:var(--ink-2); display:grid; place-items:center; cursor:pointer;
+}
+.modal-x:hover{background:#F1EBFF; color:var(--ink)}
+.import-sum{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:18px 0 0; padding:0}
+.import-sum div{background:#FBF8FF; border:1px solid #EEE7FA; border-radius:12px; padding:8px 12px}
+.import-sum dt{font-size:11.5px; color:var(--ink-3); font-weight:700}
+.import-sum dd{margin:1px 0 0; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums}
+.warn-box{
+  display:flex; gap:10px; align-items:flex-start; margin-top:14px;
+  background:#FFF1F6; border:1.5px solid #FFA8C8; border-radius:14px;
+  padding:11px 13px; font-size:12.5px; line-height:1.65; color:#7A1040;
+}
+.warn-box .icon{color:#E11D74; margin-top:1px}
+.warn-box strong{color:#5C0B30}
+.modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:20px}
+
+/* ============ Toast ============ */
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:120;
+  background:var(--ink); color:#fff; border-radius:999px; padding:11px 20px 11px 12px;
+  font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:10px;
+  box-shadow:0 14px 34px -10px rgba(30,11,59,.55); animation:toastIn .24s var(--ease-pop);
+}
+.toast[hidden]{display:none}
+.toast-dot{
+  width:24px; height:24px; border-radius:50%; background:var(--grad-lagoon); color:var(--ink);
+  display:grid; place-items:center; flex:none;
+}
+.toast-dot .icon{width:12px; height:12px; stroke-width:3.2}
+@keyframes toastIn{from{opacity:0; transform:translate(-50%, 10px)}to{opacity:1; transform:translate(-50%, 0)}}
+
+/* ============ Footer ============ */
+.foot{margin-top:34px; text-align:center; font-size:12.5px; color:var(--ink-3)}
+.foot strong{color:var(--ink-2)}
+
+/* ============ Responsive ============ */
+@media (max-width: 1000px){
+  .p-detail{grid-template-columns:1fr}
+  .detail-col + .detail-col{border-left:none; padding-left:0; border-top:1px dashed #E2D9F3; padding-top:18px}
+}
+@media (max-width: 640px){
+  .topbar-inner{padding:0 16px}
+  .brand-sub{display:none}
+  .container{padding:0 16px 48px}
+  .hero{padding:26px 20px 24px}
+  .hero h1{font-size:24px}
+  .ic-main{font-size:36px}
+  .pill-btn{padding:8px 11px}
+  .cat-segs{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l4.5-1 10-10a2.12 2.12 0 0 0-3-3l-10 10L4 20z"/><path d="M13.5 6.5l3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.2"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></symbol>
+    <symbol id="i-pointers" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12"/></symbol>
+  </defs>
+</svg>
+
+<div class="proto-banner"><strong>DESIGN PROTOTYPE V2</strong> · 题目名称、分类与统计数字均为占位示例；正式题库将在阶段二核验后录入</div>
+
+<!-- ============ Topbar ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark"><span class="grad-text">100</span></span>
+      <span class="brand-text">
+        <span class="brand-name grad-text">HOT 100</span>
+        <span class="brand-sub">棱镜刷题记录</span>
+      </span>
+    </a>
+    <div class="top-actions">
+      <div class="pop-wrap">
+        <button class="pill-btn" id="goalBtn" aria-haspopup="true" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
+          每题目标 <strong>3 次</strong>
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chev"/></svg>
+        </button>
+        <div class="popover" id="goalPop" hidden>
+          <div class="pop-title">全局目标次数</div>
+          <p class="pop-desc">一道题刷满几次才算「已点亮」？所有题目共用这个目标。</p>
+          <div class="goal-opts">
+            <button class="goal-opt active">3 次</button>
+            <button class="goal-opt">5 次</button>
+            <label class="goal-custom">自定义 <input type="number" min="1" value="3" aria-label="自定义目标次数"> 次</label>
+          </div>
+          <p class="pop-note">修改目标只会重新判定点亮状态，不会改动或删除任何刷题记录。</p>
+          <div class="pop-actions">
+            <button class="btn btn-ghost" data-close>取消</button>
+            <button class="btn btn-primary" data-close style="padding:6px 14px;font-size:12px">保存目标</button>
+          </div>
+        </div>
+      </div>
+      <div class="pop-wrap">
+        <button class="pill-btn pill-dark" id="backupBtn" aria-haspopup="true" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg>
+          数据备份
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chev"/></svg>
+        </button>
+        <div class="popover pop-menu" id="backupPop" hidden>
+          <button class="menu-item" id="exportBtn">
+            <span class="menu-ico"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+            <span><strong>导出备份</strong><small>下载 leetcode-hot100-backup-YYYY-MM-DD.json</small></span>
+          </button>
+          <button class="menu-item" id="importBtn">
+            <span class="menu-ico"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+            <span><strong>导入备份</strong><small>从 JSON 文件恢复，完整替换当前数据</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="top">
+  <!-- ============ Hero · 百瓣虹彩环 ============ -->
+  <section class="hero" aria-label="总体进度">
+    <div class="hero-aurora" aria-hidden="true"></div>
+    <p class="hero-kicker">LeetCode 热题 100 · 棱镜式刷题记录</p>
+    <h1>把 100 道热题，<br>刷成一道完整的虹彩。</h1>
+
+    <div class="iris-wrap">
+      <div class="iris-halo" aria-hidden="true"></div>
+      <svg class="iris" viewBox="0 0 400 400" role="img" aria-label="100 道题的完成进度环：已完成 32 题">
+        <defs>
+          <filter id="fGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="6"/>
+          </filter>
+          <radialGradient id="discFill" cx="50%" cy="42%" r="70%">
+            <stop offset="0" stop-color="#FFFFFF"/>
+            <stop offset="1" stop-color="#F5F0FF"/>
+          </radialGradient>
+          <linearGradient id="rimHolo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FF2E7E"/>
+            <stop offset=".3" stop-color="#FFD028"/>
+            <stop offset=".55" stop-color="#14D08A"/>
+            <stop offset=".8" stop-color="#16C7E8"/>
+            <stop offset="1" stop-color="#7A3BFF"/>
+          </linearGradient>
+        </defs>
+        <g id="irisFacets"></g>
+        <circle class="disc" cx="200" cy="200" r="123" fill="url(#discFill)" stroke="url(#rimHolo)" stroke-width="1.8"/>
+      </svg>
+      <div class="iris-center">
+        <div class="ic-main">32<span class="den">/100</span></div>
+        <div class="ic-label">已完成题目</div>
+        <div class="ic-rate"><b class="grad-text">32%</b> 整体完成率</div>
+      </div>
+      <span class="spark s1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" fill="#FF2E7E"/></svg></span>
+      <span class="spark s2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" fill="#16C7E8"/></svg></span>
+      <span class="spark s3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" fill="#14D08A"/></svg></span>
+      <span class="spark s4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" fill="#FFD028"/></svg></span>
+    </div>
+
+    <p class="hero-legend">
+      <span><i class="sw sw-lit" aria-hidden="true"></i>每题刷满 <b>3</b> 次点亮一瓣</span>
+      <span><i class="sw sw-off" aria-hidden="true"></i>未点亮</span>
+      <span>100 瓣全亮 = 完整虹彩</span>
+    </p>
+  </section>
+
+  <!-- ============ List ============ -->
+  <div class="list-head">
+    <h2>题目清单<small>严格按官方分类与顺序 · 共 100 题</small></h2>
+  </div>
+
+  <!-- Category 1 -->
+  <article class="category" style="--hue:#FF2E7E">
+    <header class="cat-head">
+      <span class="cat-index" aria-hidden="true">01</span>
+      <span class="cat-icon" aria-hidden="true"><svg class="icon"><use href="#i-hash"/></svg></span>
+      <h3 class="cat-name">哈希</h3>
+      <div class="cat-meta">
+        <span class="cat-segs" aria-hidden="true"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></span>
+        <span class="cat-count">2 / 6</span>
+      </div>
+    </header>
+    <div class="cat-body">
+      <ul class="problems">
+        <!-- Completed -->
+        <li class="problem completed">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="seal"><svg class="icon"><use href="#i-check"/></svg></span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 01 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <span class="p-note" title="有笔记" aria-label="有笔记"><svg class="icon"><use href="#i-note"/></svg></span>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip on"></i><i class="pip on"></i><i class="pip on"></i></span>
+              <span class="p-frac">3/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <!-- Expanded + in progress -->
+        <li class="problem expanded">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="true">
+            <span class="p-status"><span class="p-idx">02</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 02 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip on"></i><i class="pip on"></i><i class="pip"></i></span>
+              <span class="p-frac">2/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+          <div class="p-detail">
+            <section class="detail-col" aria-label="刷题记录">
+              <div class="d-head">
+                <h4>刷题记录</h4>
+                <span class="d-count">已刷 2 / 3</span>
+                <button class="btn btn-primary btn-done" id="doneBtn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>完成一次</button>
+              </div>
+              <ol class="records">
+                <li class="record">
+                  <span class="rec-no">第 1 次</span>
+                  <span class="rec-time">2026-12-21 20:15</span>
+                  <button class="rec-edit" aria-label="修改时间"><svg class="icon icon-sm"><use href="#i-pencil"/></svg></button>
+                </li>
+                <li class="record editing">
+                  <span class="rec-no">第 2 次</span>
+                  <input class="rec-input" type="datetime-local" value="2026-12-28T21:40" aria-label="完成时间">
+                  <button class="rec-ok" aria-label="保存时间"><svg class="icon icon-sm"><use href="#i-check"/></svg></button>
+                  <button class="rec-cancel" aria-label="取消编辑"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+                </li>
+              </ol>
+              <p class="records-hint">点「完成一次」自动记下当前时间；点铅笔可以修改时间。</p>
+            </section>
+            <section class="detail-col" aria-label="长期笔记">
+              <div class="d-head">
+                <h4>长期笔记</h4>
+                <div class="note-actions">
+                  <button class="btn btn-ghost"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pencil"/></svg>编辑</button>
+                  <button class="btn btn-ghost btn-danger"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>删除</button>
+                </div>
+              </div>
+              <div class="note-body">示例笔记：核心是「先查后存」——遍历时先看 target - x 是否已经在表里，再把当前值放进哈希表，避免同一个下标被用两次。
+
+易错点：返回的是下标而不是值；数组可能有重复元素。</div>
+              <p class="note-meta">最后编辑于 2026-12-28 21:52 · 每题只保留一份笔记</p>
+            </section>
+          </div>
+        </li>
+        <!-- Completed -->
+        <li class="problem completed">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="seal"><svg class="icon"><use href="#i-check"/></svg></span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 03 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip on"></i><i class="pip on"></i><i class="pip on"></i></span>
+              <span class="p-frac">3/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <!-- In progress -->
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">04</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 04 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip on"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">1/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <!-- Fresh -->
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">05</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 05 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">0/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <!-- Fresh with note -->
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">06</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 06 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <span class="p-note" title="有笔记" aria-label="有笔记"><svg class="icon"><use href="#i-note"/></svg></span>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">0/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Category 2 -->
+  <article class="category" style="--hue:#16C7E8">
+    <header class="cat-head">
+      <span class="cat-index" aria-hidden="true">02</span>
+      <span class="cat-icon" aria-hidden="true"><svg class="icon"><use href="#i-pointers"/></svg></span>
+      <h3 class="cat-name">双指针</h3>
+      <div class="cat-meta">
+        <span class="cat-segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="cat-count">0 / 5</span>
+      </div>
+    </header>
+    <div class="cat-body">
+      <ul class="problems">
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">01</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 07 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">0/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">02</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 08 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">0/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">03</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 09 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">0/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Category 3 -->
+  <article class="category" style="--hue:#14D08A">
+    <header class="cat-head">
+      <span class="cat-index" aria-hidden="true">03</span>
+      <span class="cat-icon" aria-hidden="true"><svg class="icon"><use href="#i-window"/></svg></span>
+      <h3 class="cat-name">滑动窗口</h3>
+      <div class="cat-meta">
+        <span class="cat-segs" aria-hidden="true"><i class="done"></i><i></i><i></i><i></i></span>
+        <span class="cat-count">1 / 4</span>
+      </div>
+    </header>
+    <div class="cat-body">
+      <ul class="problems">
+        <li class="problem completed">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="seal"><svg class="icon"><use href="#i-check"/></svg></span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 10 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip on"></i><i class="pip on"></i><i class="pip on"></i></span>
+              <span class="p-frac">3/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <!-- Expanded, empty states -->
+        <li class="problem expanded">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="true">
+            <span class="p-status"><span class="p-idx">02</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 11 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">0/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+          <div class="p-detail">
+            <section class="detail-col" aria-label="刷题记录">
+              <div class="d-head">
+                <h4>刷题记录</h4>
+                <span class="d-count">已刷 0 / 3</span>
+                <button class="btn btn-primary btn-done"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>完成一次</button>
+              </div>
+              <div class="empty-box">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+                还没有刷题记录<br>刷完一遍就点「完成一次」，会自动记下时间
+              </div>
+            </section>
+            <section class="detail-col" aria-label="长期笔记">
+              <div class="d-head">
+                <h4>长期笔记</h4>
+              </div>
+              <div class="empty-box">
+                <svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>
+                还没有笔记，写下你的思路吧
+                <button class="btn btn-ghost"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>添加笔记</button>
+              </div>
+            </section>
+          </div>
+        </li>
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">03</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 12 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip on"></i><i class="pip on"></i><i class="pip"></i></span>
+              <span class="p-frac">2/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+        <li class="problem">
+          <div class="p-row" role="button" tabindex="0" aria-expanded="false">
+            <span class="p-status"><span class="p-idx">04</span></span>
+            <a class="p-name" href="#" target="_blank" rel="noopener">题目名称占位 13 <svg class="icon icon-sm ext"><use href="#i-ext"/></svg></a>
+            <div class="p-right">
+              <span class="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+              <span class="p-frac">0/3</span>
+              <svg class="icon p-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </article>
+
+  <p class="foot"><strong>数据只保存在本机浏览器</strong> · 建议定期通过右上角「数据备份」导出 JSON，防止清理浏览器后丢失</p>
+</main>
+
+<!-- ============ Import confirm modal ============ -->
+<div class="overlay" id="overlay" hidden></div>
+<div class="modal" id="importModal" role="dialog" aria-modal="true" aria-labelledby="imTitle" hidden>
+  <div class="modal-head">
+    <span class="modal-badge"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+    <div>
+      <h3 id="imTitle">确认导入备份？</h3>
+      <p class="modal-file">leetcode-hot100-backup-2026-12-29.json</p>
+    </div>
+    <button class="modal-x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <dl class="import-sum">
+    <div><dt>导出时间</dt><dd>2026-12-29 22:10</dd></div>
+    <div><dt>目标次数</dt><dd>3 次</dd></div>
+    <div><dt>刷题记录</dt><dd>47 条</dd></div>
+    <div><dt>长期笔记</dt><dd>21 条</dd></div>
+  </dl>
+  <div class="warn-box">
+    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+    <p style="margin:0"><strong>导入会完整替换当前本地数据。</strong>这台电脑上现有的 100 道题进度与笔记都会被覆盖，且无法撤销。</p>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" data-close style="padding:8px 14px;font-size:12.5px">取消，保留当前数据</button>
+    <button class="btn btn-dark" id="confirmImport">确认替换</button>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast" role="status" hidden>
+  <span class="toast-dot"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <span id="toastText"></span>
+</div>
+
+<script>
+/* ============ Prototype-only demo script (no business logic, no persistence) ============ */
+(function () {
+  /* --- 百瓣虹彩环：100 个放射状棱面 --- */
+  var facetsG = document.getElementById('irisFacets');
+  var NS = 'http://www.w3.org/2000/svg';
+  var litSet = new Set([0,1,2,3,5,7,9,11,12,13,15,17,18,20,22,23,26,28,30,33,35,38,40,42,45,48,51,55,58,62,66,70]);
+  var anchors = [
+    [0,[255,46,126]], [15,[255,90,31]], [30,[255,208,40]],
+    [55,[20,200,138]], [75,[22,199,232]], [90,[122,59,255]], [100,[255,46,126]]
+  ];
+  function colorAt(t) {
+    for (var k = 0; k < anchors.length - 1; k++) {
+      var a = anchors[k], b = anchors[k + 1];
+      if (t >= a[0] && t <= b[0]) {
+        var f = (b[0] === a[0]) ? 0 : (t - a[0]) / (b[0] - a[0]);
+        var r = Math.round(a[1][0] + (b[1][0] - a[1][0]) * f);
+        var g = Math.round(a[1][1] + (b[1][1] - a[1][1]) * f);
+        var bl = Math.round(a[1][2] + (b[1][2] - a[1][2]) * f);
+        return 'rgb(' + r + ',' + g + ',' + bl + ')';
+      }
+    }
+    return 'rgb(255,46,126)';
+  }
+  function makeRect(i) {
+    var r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', '195.8');
+    r.setAttribute('y', '10');
+    r.setAttribute('width', '8.4');
+    r.setAttribute('height', '44');
+    r.setAttribute('rx', '4.2');
+    r.setAttribute('transform', 'rotate(' + (i * 3.6) + ' 200 200)');
+    return r;
+  }
+  var glowG = document.createElementNS(NS, 'g');
+  glowG.setAttribute('filter', 'url(#fGlow)');
+  glowG.setAttribute('opacity', '0.55');
+  var mainG = document.createElementNS(NS, 'g');
+  var pad = function (n) { return String(n).padStart(3, '0'); };
+  for (var i = 0; i < 100; i++) {
+    var rect = makeRect(i);
+    rect.classList.add('facet');
+    var t = document.createElementNS(NS, 'title');
+    if (litSet.has(i)) {
+      rect.classList.add('lit');
+      rect.setAttribute('fill', colorAt(i));
+      rect.style.setProperty('--i', (i % 10 + Math.floor(i / 10)));
+      var glowRect = rect.cloneNode(false);
+      glowRect.removeAttribute('class');
+      glowRect.removeAttribute('style');
+      glowG.appendChild(glowRect);
+      t.textContent = '示例题目 ' + pad(i + 1) + ' · 已点亮 3/3';
+    } else {
+      rect.classList.add('unlit');
+      t.textContent = '示例题目 ' + pad(i + 1) + ' · 未点亮';
+    }
+    rect.appendChild(t);
+    mainG.appendChild(rect);
+  }
+  facetsG.appendChild(glowG);
+  facetsG.appendChild(mainG);
+
+  /* --- 题目手风琴：同一分类内一次只展开一题 --- */
+  document.querySelectorAll('.problem').forEach(function (li) {
+    var row = li.querySelector('.p-row');
+    function setOpen(open) {
+      var list = li.closest('.problems');
+      list.querySelectorAll('.problem.expanded').forEach(function (other) {
+        if (other === li) return;
+        other.classList.remove('expanded');
+        var det = other.querySelector('.p-detail');
+        if (det) det.remove();
+        other.querySelector('.p-row').setAttribute('aria-expanded', 'false');
+      });
+      li.classList.toggle('expanded', open);
+      row.setAttribute('aria-expanded', String(open));
+      var det = li.querySelector('.p-detail');
+      if (!open) { if (det) det.remove(); return; }
+      if (!det) {
+        det = document.createElement('div');
+        det.className = 'p-detail';
+        det.innerHTML = '<section class="detail-col"><div class="d-head"><h4>刷题记录</h4></div><div class="empty-box">原型演示：正式实现会在这里显示刷题记录与「完成一次」按钮</div></section>' +
+          '<section class="detail-col"><div class="d-head"><h4>长期笔记</h4></div><div class="empty-box">原型演示：正式实现会在这里显示长期笔记</div></section>';
+        li.appendChild(det);
+      }
+    }
+    row.addEventListener('click', function (e) {
+      if (e.target.closest('a.p-name')) return;
+      setOpen(!li.classList.contains('expanded'));
+    });
+    row.addEventListener('keydown', function (e) {
+      if (e.target !== row) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!li.classList.contains('expanded')); }
+    });
+    li.querySelector('.p-name').addEventListener('click', function (e) {
+      if (this.getAttribute('href') === '#') e.preventDefault();
+    });
+  });
+
+  /* --- Popovers --- */
+  function closeAllPopovers() {
+    document.querySelectorAll('.popover').forEach(function (p) { p.hidden = true; });
+    document.querySelectorAll('[aria-haspopup]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  function bindPopover(btnId, popId) {
+    var btn = document.getElementById(btnId);
+    var pop = document.getElementById(popId);
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = pop.hidden;
+      closeAllPopovers();
+      pop.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', String(willOpen));
+    });
+    pop.addEventListener('click', function (e) { e.stopPropagation(); });
+    pop.querySelectorAll('[data-close]').forEach(function (el) {
+      el.addEventListener('click', function () { closeAllPopovers(); });
+    });
+  }
+  bindPopover('goalBtn', 'goalPop');
+  bindPopover('backupBtn', 'backupPop');
+  document.addEventListener('click', closeAllPopovers);
+
+  /* --- Modal --- */
+  var overlay = document.getElementById('overlay');
+  var modal = document.getElementById('importModal');
+  function openModal() { overlay.hidden = false; modal.hidden = false; }
+  function closeModal() { overlay.hidden = true; modal.hidden = true; }
+  document.getElementById('importBtn').addEventListener('click', function () { closeAllPopovers(); openModal(); });
+  overlay.addEventListener('click', closeModal);
+  modal.querySelectorAll('[data-close]').forEach(function (el) { el.addEventListener('click', closeModal); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeModal(); closeAllPopovers(); }
+  });
+
+  /* --- Toast helper --- */
+  var toast = document.getElementById('toast');
+  var toastText = document.getElementById('toastText');
+  var toastTimer = null;
+  function showToast(msg) {
+    toastText.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 2600);
+  }
+  document.getElementById('confirmImport').addEventListener('click', function () {
+    closeModal();
+    showToast('导入成功，已恢复全部刷题进度与笔记');
+  });
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    closeAllPopovers();
+    showToast('已导出 leetcode-hot100-backup-2026-12-30.json');
+  });
+  var doneBtn = document.getElementById('doneBtn');
+  if (doneBtn) doneBtn.addEventListener('click', function () {
+    showToast('已记录第 3 次完成 · 2026-12-30 14:22（原型演示）');
+  });
+
+  /* --- Goal option selection (demo only) --- */
+  document.querySelectorAll('.goal-opt').forEach(function (opt) {
+    opt.addEventListener('click', function () {
+      document.querySelectorAll('.goal-opt').forEach(function (o) { o.classList.remove('active'); });
+      opt.classList.add('active');
+    });
+  });
+})();
+</script>
+</body>
+</html>

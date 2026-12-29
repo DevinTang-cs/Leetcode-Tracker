@@ -1,0 +1,46 @@
+/* Prism Bloom Design Tokens（V2「虹彩棱镜」视觉系统，阶段一已确认） */
+:root {
+  /* 墨色文字 */
+  --ink: #1e0b3b;
+  --ink-2: #57467a;
+  --ink-3: #9789b8;
+
+  /* 珠光表面 */
+  --pearl: #f6f3fc;
+  --card: #ffffff;
+  --panel: #fbf8ff;
+  --line: #eae2f7;
+
+  /* 光谱撞色 */
+  --pink: #ff2e7e;
+  --coral: #ff5a1f;
+  --sun: #ffd028;
+  --aqua: #16c7e8;
+  --green: #14d08a;
+  --violet: #7a3bff;
+  --danger: #d9266b;
+
+  /* 渐变与全息 */
+  --grad-sunset: linear-gradient(115deg, #ff2e7e 0%, #ff5a1f 48%, #ffd028 100%);
+  --grad-lagoon: linear-gradient(115deg, #16c7e8 0%, #14d08a 100%);
+  --holo-line: linear-gradient(90deg, #ff2e7e, #ff5a1f, #ffd028, #14d08a, #16c7e8, #7a3bff, #ff2e7e);
+  --holo: conic-gradient(from 210deg, #ff2e7e, #ff5a1f, #ffd028, #14d08a, #16c7e8, #7a3bff, #ff2e7e);
+
+  /* 圆角 */
+  --r-xl: 32px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+
+  /* 字体 */
+  --font-display: 'Unbounded', 'Noto Sans SC', sans-serif;
+  --font-body: 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+
+  /* 阴影 */
+  --shadow-soft: 0 18px 44px -24px rgba(122, 59, 255, 0.26), 0 8px 20px -12px rgba(255, 46, 126, 0.16);
+  --shadow-pop: 0 26px 60px -22px rgba(30, 11, 59, 0.34), 0 10px 24px -14px rgba(255, 46, 126, 0.22);
+
+  /* 缓动 */
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

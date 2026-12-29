@@ -1,0 +1,121 @@
+@import './styles/tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--pearl);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.grad-text {
+  background: var(--grad-sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 通用按钮（顶栏 popover、详情面板共用） */
+.btn {
+  cursor: pointer;
+  border-radius: 999px;
+  border: none;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  transition:
+    transform 0.12s var(--ease-out),
+    box-shadow 0.14s,
+    filter 0.14s,
+    border-color 0.14s,
+    color 0.14s;
+}
+.btn-primary {
+  background: var(--grad-sunset);
+  color: var(--ink);
+  box-shadow:
+    0 10px 22px -10px rgba(255, 60, 110, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.12) brightness(1.03);
+  box-shadow:
+    0 14px 26px -10px rgba(255, 60, 110, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.btn-primary:active {
+  transform: scale(0.97);
+}
+.btn-ghost {
+  border: 1.5px solid #e3d9f6;
+  background: #fff;
+  color: var(--ink-2);
+  padding: 5px 11px;
+  font-size: 12px;
+}
+.btn-ghost:hover {
+  border-color: var(--violet);
+  color: var(--ink);
+  box-shadow: 0 6px 14px -8px rgba(122, 59, 255, 0.5);
+}
+.btn-danger {
+  color: var(--danger);
+}
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 12px;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
