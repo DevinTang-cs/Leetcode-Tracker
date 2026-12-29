@@ -39,7 +39,8 @@
 | T-7 | 组件层存在重复的「空状态 / 小图标 / 标签」样式 | `ProblemDetail.vue` 与 `CategoryCard.vue`/`ProblemRow.vue` 各自有 scoped 样式，存在少量重复规则 | 规模变大后再抽象共享样式类或小组件，避免过早抽象 |
 | T-8 | 性能：100 题 + 17 分类常开直接渲染（无虚拟滚动），Hero 环为 100 个 SVG rect + 模糊组 | 当前规模流畅（无性能问题）；若题量大幅增加需要评估 | 当前无需处理 |
 | T-9 | `vite.config.ts` 使用 `vitest/config` 的 `defineConfig` 以承载 `test.setupFiles` | 若未来移除 Vitest 需同步调整配置；`tsconfig.json` 已包含该文件 | 保持即可 |
-| T-10 | 无 Git 仓库 / CI（工作目录不是 git repository） | 当前无版本历史与自动检查；文档体系靠手动维护 | 建议用户初始化 git 并接入 `npm run test && npm run build` 作为提交前检查（需用户决定，勿擅自初始化） |
+| T-10 | 已初始化 Git 仓库并推送 GitHub（`main` → `origin`），但**没有 CI 自动检查** | 提交前需手动运行 `npm run test && npm run build` | 可按需添加 GitHub Actions 工作流执行测试与构建 |
+| T-11 | 本机部署脚本固定端口 5173：若 `npm run dev` 正在运行或其他程序占用 5173，静态服务器无法启动或被同名来源混用 | `serve.mjs` 检测到端口被占用且是本应用时会直接打开浏览器；若为其他程序则报错退出 | 日常不再启动 `npm run dev` 即可；开发时停止已部署的服务 |
 
 ## 四、测试环境说明（非缺陷）
 

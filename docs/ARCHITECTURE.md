@@ -42,6 +42,11 @@ LeetCodeTracker/
 ├─ prep/                      原始需求基线（PRD 与 Agent 执行指令，保留不改）
 ├─ design/                    设计资料（非运行代码）：V2 设计文档、可交互原型 HTML、预览图、封面参考图
 ├─ public/favicon.svg         站点图标
+├─ scripts/                   本机部署（非运行时代码）
+│  ├─ serve.mjs               Node 内置模块静态服务器：服务 dist/，仅绑定 127.0.0.1，端口 5173，--open 打开 Chrome
+│  ├─ start-tracker.bat       一键启动（dist 缺失时先构建）→ 桌面快捷方式「HOT 100 刷题记录」指向它
+│  ├─ build-and-start.bat     重新构建并启动（改代码后用）
+│  └─ tracker.ico             桌面快捷方式图标
 └─ src/
    ├─ main.ts                 入口：引入字体与全局样式 → initUserData() → mount App
    ├─ App.vue                 页面组装：AppHeader + main(HeroPrism + 分类列表) + BaseToast

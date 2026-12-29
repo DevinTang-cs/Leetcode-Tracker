@@ -32,6 +32,16 @@ npm run dev        # 启动开发服务器
 
 然后在 Chrome 打开终端提示的地址：**http://localhost:5173/**。按 `Ctrl+C` 停止。
 
+### 日常使用：一键启动（无需 npm 命令）
+
+部署脚本在 `scripts/`，**零额外依赖**（只用 Node 内置模块），并且固定使用 `http://localhost:5173` 这一地址——与开发服务器同源，已有 LocalStorage 数据直接可见，无需迁移。
+
+- **桌面快捷方式「HOT 100 刷题记录」**（已创建，指向 `scripts\start-tracker.bat`）：双击 → 最小化启动本地静态服务（仅本机 `127.0.0.1` 可访问）并自动打开 Chrome。关闭任务栏中的最小化窗口即停止服务。
+- `scripts\start-tracker.bat`：同上；若 `dist/` 不存在会先自动构建。
+- `scripts\build-and-start.bat`：以后改了代码，用它重新构建并启动。
+- 服务已在运行时再次双击快捷方式，会直接打开浏览器，不会重复启动。
+- 换电脑或快捷方式丢失时：右键 `scripts\start-tracker.bat` → 发送到 → 桌面快捷方式即可（可把「运行方式」设为最小化）。
+
 ### 其他脚本
 
 | 命令 | 作用 |
@@ -79,6 +89,7 @@ npm run dev        # 启动开发服务器
 ├─ public/           favicon.svg
 ├─ design/           阶段一设计文档、V2 原型与预览图（非运行代码）
 ├─ prep/             原始 PRD 与执行指令（需求基线）
+├─ scripts/          本机部署：serve.mjs（本地静态服务）+ start-tracker.bat / build-and-start.bat（一键启动）
 ├─ index.html        入口 HTML
 ├─ vite.config.ts    Vite + Vitest 配置
 ├─ tsconfig.json     TypeScript 配置

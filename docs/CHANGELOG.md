@@ -3,6 +3,13 @@
 > 记录已实际交付的功能与修复。每次完成功能开发后在此追加（见 CLAUDE.md 维护机制）。
 > 格式参考 Keep a Changelog；日期为本地日期（YYYY-MM-DD）。
 
+## [Unreleased]
+
+### Added（新增）
+
+- 本机部署（免 npm 命令，方案 A1）：`scripts/serve.mjs`（零依赖 Node 静态服务器，服务 `dist/`，仅绑定 `127.0.0.1`，端口固定 5173 以保持 LocalStorage 来源不变，`--open` 自动打开 Chrome，重复启动时直接打开浏览器）、`scripts/start-tracker.bat`（dist 缺失时先构建）、`scripts/build-and-start.bat`（重新构建并启动）、`scripts/tracker.ico`。
+- Windows 桌面快捷方式「HOT 100 刷题记录」（指向 `start-tracker.bat`，最小化启动，使用 `tracker.ico` 图标）。
+
 ## [0.1.0] - 2026-12-30
 
 首个 MVP 版本。按阶段一至阶段六完成：方案设计 → 初始化与题库 → 首页与浏览 → 记录与笔记 → 持久化与备份 → 视觉打磨与测试。
